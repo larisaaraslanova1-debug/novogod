@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Новогодний химический зачет (СПО — 50 вопросов)</title>
+    <style>
+        :root {
+            --primary: #1b4332;
+            --accent: #d00000;
+            --gold: #ffb703;
+            --bg: #f0f4f8;
+            --card: #ffffff;
+        }
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1b4332 0%, #081c15 100%);
+            color: #222;
+            margin: 0;
+            padding: 15px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .container {
+            background: var(--card);
+            width: 100%;
+            max-width: 650px;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            position: relative;
+            overflow: hidden;
+            border-top: 6px solid var(--accent);
+        }
+        .watermark {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-30deg);
+            font-size: 28px;
+            font-weight: bold;
+            color: rgba(0, 0, 0, 0.06);
+            pointer-events: none;
+            z-index: 1000;
+            white-space: nowrap;
+        }
+        h1 {
+            color: var(--primary);
+            font-size: 22px;
+            margin-top: 0;
+            text-align: center;
+        }
+        .warning-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 12px;
+            font-size: 13px;
+            margin-bottom: 18px;
+            border-radius: 4px;
+            line-height: 1.45;
+        }
+        input[type="text"], input[type="password"], select {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0 16px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        button {
+            width: 100%;
+            padding: 14px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover {
+            background: #9d0208;
+        }
+        .header-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #e9ecef;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        .timer {
+            color: var(--accent);
+            font-size: 18px;
+        }
+        .question-text {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 18px;
+            line-height: 1.4;
+        }
+        .option {
+            display: block;
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            padding: 12px 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.15s;
+            font-size: 15px;
+        }
+        .option:hover {
+            border-color: var(--primary);
+            background: #eef5f0;
+        }
+        .option.selected {
+            border-color: var(--primary);
+            background: #d8f3dc;
+            font-weight: bold;
+        }
+        .banned {
+            text-align: center;
+            color: var(--accent);
+        }
+        .banned h2 {
+            font-size: 26px;
+            margin-bottom: 10px;
+        }
+        .result-card {
+            text-align: center;
+        }
+        .grade {
+            font-size: 48px;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 10px 0;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+<div id="watermark" class="watermark"></div>
+
+<div class="container">
+    <!-- ЭКРАН 1: РЕГИСТРАЦИЯ -->
+    <div id="start-screen">
+        <h1>🎄 Новогодний химический квиз-тест (50 вопросов)</h1>
+        <div class="warning-box">
+            <strong>⚠️ Правила античита:</strong><br>
+            • На <strong>50 вопросов</strong> дается строго <strong>40 минут</strong>.<br>
+            • Вопросы и варианты ответов перемешиваются индивидуально.<br>
+            • Нельзя возвращаться к предыдущему вопросу.<br>
+            • <strong>Запрещено:</strong> сворачивать браузер, переключать вкладки, открывать шторку уведомлений или делать скриншоты. При первом нарушении тест аннулируется (оценка «2»).
+        </div>
+        <label>Фамилия и Имя:</label>
+        <input type="text" id="student-name" placeholder="Иванов Иван" autocomplete="off">
+        
+        <label>Группа:</label>
+        <input type="text" id="student-group" placeholder="Например: В-11 или Э-12" autocomplete="off">
+        
+        <button onclick="startTest()">Начать праздничный тест</button>
+    </div>
+
+    <!-- ЭКРАН 2: ТЕСТИРОВАНИЕ -->
+    <div id="quiz-screen" class="hidden">
+        <div class="header-bar">
+            <span id="progress">Вопрос 1 из 50</span>
+            <span class="timer" id="timer">40:00</span>
+        </div>
+        <div class="question-text" id="question-text"></div>
+        <div id="options-container"></div>
+        <button id="next-btn" onclick="nextQuestion()" style="margin-top: 15px;">Ответить и далее ➔</button>
+    </div>
+
+    <!-- ЭКРАН 3: БЛОКИРОВКА ЗА ЧИТЕРСТВО -->
+    <div id="cheat-screen" class="hidden banned">
+        <h2>🚫 ТЕСТ АННУЛИРОВАН!</h2>
+        <p id="cheat-reason" style="font-size: 16px; font-weight: bold;"></p>
+        <p>Система зафиксировала попытку покинуть окно теста. Новогоднее чудо отменяется — оценка <strong>«2»</strong>.</p>
+        <p style="font-size: 12px; color: #666;">Покажите этот экран преподавателю.</p>
+        <input type="password" id="reset-code" placeholder="Код преподавателя для сброса" style="max-width: 220px; text-align: center; display: block; margin: 12px auto;">
+        <button onclick="resetTest()" style="max-width: 220px; background: #555;">Сбросить блокировку</button>
+    </div>
+
+    <!-- ЭКРАН 4: РЕЗУЛЬТАТ -->
+    <div id="result-screen" class="hidden result-card">
+        <h1>🎅 Результат зачета</h1>
+        <p id="res-student" style="font-size: 18px; font-weight: bold;"></p>
+        <div class="grade" id="res-grade"></div>
+        <p id="res-score" style="font-size: 16px;"></p>
+        <p id="res-time" style="font-size: 14px; color: #555;"></p>
+        <div class="warning-box" style="margin-top: 20px;">
+            Не закрывайте страницу! Покажите экран преподавателю для выставления оценки в журнал.
+        </div>
+    </div>
+</div>
+
+<script>
+    const rawQuestions = [
+        {
+            q: "Какое вещество придает мандаринам их знаменитый новогодний аромат?",
+            options: ["Лимонен (терпен)", "Уксусная кислота", "Ацетон", "Метан"],
+            correct: 0
+        },
+        {
+            q: "Соли какого металла окрашивают новогодний фейерверк в яркий малиново-красный цвет?",
+            options: ["Стронция (Sr)", "Бария (Ba)", "Натрия (Na)", "Меди (Cu)"],
+            correct: 0
+        },
+        {
+            q: "Какой газ заставляет пробку от шампанского вылетать с громким хлопком?",
+            options: ["Углекислый газ (CO₂)", "Кислород (O₂)", "Водород (H₂)", "Азот (N₂)"],
+            correct: 0
+        },
+        {
+            q: "Почему дорогу зимой посыпают солью (NaCl) или хлоридом кальция?",
+            options: ["Температура замерзания раствора соли ниже 0 °C", "Соль нагревается при контакте со снегом", "Происходит реакция горения льда", "Соль испаряет воду"],
+            correct: 0
+        },
+        {
+            q: "Из какого основного полимера состоит натуральная новогодняя ёлка и бумажные снежинки?",
+            options: ["Целлюлоза", "Полиэтилен", "Крахмал", "Каучук"],
+            correct: 0
+        },
+        {
+            q: "Какой металл используется в виде мелкого порошка в бенгальских огнях для создания ярких белых искр?",
+            options: ["Магний или алюминий", "Свинец", "Золото", "Ртуть"],
+            correct: 0
+        },
+        {
+            q: "Что такое «сухой лед», который используют для создания густого новогоднего дыма на сцене?",
+            options: ["Твердый оксид углерода (IV)", "Замороженный азот", "Твердый метан", "Обычный лед с солью"],
+            correct: 0
+        },
+        {
+            q: "Какое вещество образует «серебряный» налет внутри елочных стеклянных шаров при реакции серебряного зеркала?",
+            options: ["Металлическое серебро (Ag)", "Оксид алюминия", "Хлорид натрия", "Олово"],
+            correct: 0
+        },
+        {
+            q: "При выпечке новогоднего имбирного печенья соду (NaHCO₃) гасят уксусом. Какой газ делает тесто пышным?",
+            options: ["CO₂", "NH₃", "SO₂", "H₂S"],
+            correct: 0
+        },
+        {
+            q: "Какая кислота содержится в желудке человека и помогает переваривать новогодний салат «Оливье»?",
+            options: ["Соляная (HCl)", "Серная (H₂SO₄)", "Азотная (HNO₃)", "Фосфорная (H₃PO₄)"],
+            correct: 0
+        },
+        {
+            q: "Какой химический элемент назван в честь Скандинавии — родины легенд о снежных троллях и зиме?",
+            options: ["Скандий (Sc)", "Германий (Ge)", "Полоний (Po)", "Франций (Fr)"],
+            correct: 0
+        },
+        {
+            q: "Во сколько раз плотность снежинки меньше плотности обычной жидкой воды (приблизительно)?",
+            options: ["Примерно в 8–10 раз (из-за воздуха между кристаллами)", "Снежинка тяжелее воды", "Плотность абсолютно одинаковая", "В 1000 раз"],
+            correct: 0
+        },
+        {
+            q: "Какой газ с резким запахом иногда выделяется при взрыве дешевых пиротехнических хлопушек, содержащих серу?",
+            options: ["Сернистый газ (SO₂)", "Гелий (He)", "Неон (Ne)", "Аргон (Ar)"],
+            correct: 0
+        },
+        {
+            q: "Из какого полимера чаще всего делают современные искусственные ёлки и мишуру?",
+            options: ["Поливинилхлорид (ПВХ)", "Белок кератин", "Глюкоза", "Глицерин"],
+            correct: 0
+        },
+        {
+            q: "Какой химический элемент в виде ионов отвечает за зеленый цвет хвои настоящей новогодней ели (входит в состав хлорофилла)?",
+            options: ["Магний (Mg)", "Железо (Fe)", "Кальций (Ca)", "Калий (K)"],
+            correct: 0
+        },
+        {
+            q: "Соли какого металла придают новогодним салютам насыщенный изумрудно-зеленый цвет?",
+            options: ["Бария (Ba)", "Натрия (Na)", "Калия (K)", "Лития (Li)"],
+            correct: 0
+        },
+        {
+            q: "Соли какого металла окрашивают пламя фейерверка в ярко-желтый цвет?",
+            options: ["Натрия (Na)", "Стронция (Sr)", "Меди (Cu)", "Кобальта (Co)"],
+            correct: 0
+        },
+        {
+            q: "Соли какого металла используются в пиротехнике для получения синего или голубого цвета искр?",
+            options: ["Меди (Cu)", "Кальция (Ca)", "Магния (Mg)", "Цинка (Zn)"],
+            correct: 0
+        },
+        {
+            q: "Какой окислитель чаще всего входит в состав горючей смеси бенгальских огней и хлопушек?",
+            options: ["Нитрат калия или бария (селитра)", "Хлорид натрия (поваренная соль)", "Карбонат кальция (мел)", "Оксид кремния (песок)"],
+            correct: 0
+        },
+        {
+            q: "Какой природный углевод делает новогодние шоколадные конфеты и торты сладкими, являясь главным источником энергии?",
+            options: ["Сахароза (C₁₂H₂₂O₁₁)", "Целлюлоза", "Ацетилен", "Стеариновая кислота"],
+            correct: 0
+        },
+        {
+            q: "Какой витамин в большом количестве содержится в мандаринах и апельсинах, защищая нас от зимних простуд?",
+            options: ["Аскорбиновая кислота (витамин C)", "Кальциферол (витамин D)", "Ретинол (витамин A)", "Токоферол (витамин E)"],
+            correct: 0
+        },
+        {
+            q: "Какое органическое вещество с приятным запахом ванили добавляют в новогоднюю выпечку (формула C₈H₈O₃)?",
+            options: ["Ванилин", "Формалидегид", "Бензол", "Нитроглицерин"],
+            correct: 0
+        },
+        {
+            q: "Какое эфирное масло придает настоящей лесной ёлке и сосне характерный хвойный аромат?",
+            options: ["Пинен (хвойные терпены)", "Уксусный альдегид", "Этанол", "Анилин"],
+            correct: 0
+        },
+        {
+            q: "Почему при замерзании воды в новогоднюю ночь на реках лёд не тонет, а плавает на поверхности?",
+            options: ["Плотность льда меньше плотности жидкой воды", "Лёд тяжелее воды, но его держит течение", "Внутри льда всегда есть газ гелий", "Из-за магнитного поля Земли"],
+            correct: 0
+        },
+        {
+            q: "Какая кристаллическая решетка у обычного водного льда и снежинок?",
+            options: ["Молекулярная (с водородными связями)", "Металлическая", "Ионная", "Атомная"],
+            correct: 0
+        },
+        {
+            q: "Какое вещество (C₆H₈O₇) придает лимонам, мандаринам и шипучим новогодним напиткам приятную кислинку?",
+            options: ["Лимонная кислота", "Серная кислота", "Соляная кислота", "Кремниевая кислота"],
+            correct: 0
+        },
+        {
+            q: "Какое вещество выделяется при зажигании обычных парафиновых новогодних свечей вместе с углекислым газом?",
+            options: ["Водяной пар (H₂O)", "Чистый хлор (Cl₂)", "Аммиак (NH₃)", "Сероводород (H₂S)"],
+            correct: 0
+        },
+        {
+            q: "Из каких химических элементов в основном состоит парафин, из которого делают праздничные свечи?",
+            options: ["Углерод (C) и водород (H)", "Азот (N) и фосфор (P)", "Кальций (Ca) и серa (S)", "Кремний (Si) и кислород (O)"],
+            correct: 0
+        },
+        {
+            q: "Какой газ используют для наполнения летающих праздничных воздушных шаров, чтобы они поднимались к потолку?",
+            options: ["Гелий (He)", "Углекислый газ (CO₂)", "Хлор (Cl₂)", "Пропан (C₃H₈)"],
+            correct: 0
+        },
+        {
+            q: "Почему для надувания летающих шариков в помещениях запрещено использовать водород (H₂), хотя он легче гелия?",
+            options: ["Водород взрывоопасен в смеси с воздухом", "Водород тяжелее воздуха", "Водород имеет резкий запах тухлых яиц", "Водород разъедает резину за 5 секунд"],
+            correct: 0
+        },
+        {
+            q: "Какой белок содержится в яичном белке и сгущается при варке яиц для салата «Оливье» (процесс денатурации)?",
+            options: ["Альбумин (овальбумин)", "Крахмал", "Глицерин", "Полипропилен"],
+            correct: 0
+        },
+        {
+            q: "Какой полисахарид содержится в отварном картофеле для «Оливье» и дает синее окрашивание при капле йода?",
+            options: ["Крахмал", "Сахароза", "Хитин", "Лавсан"],
+            correct: 0
+        },
+        {
+            q: "Какой газ образуется в закрытой бутылке шампанского в результате спиртового брожения глюкозы дрожжами?",
+            options: ["Углекислый газ (CO₂)", "Кислород (O₂)", "Озон (O₃)", "Угарный газ (CO)"],
+            correct: 0
+        },
+        {
+            q: "Как называется неустойчивая кислота (H₂CO₃), которая при открытии бутылки газировки распадается на воду и газ?",
+            options: ["Угольная кислота", "Азотная кислота", "Фосфорная кислота", "Борная кислота"],
+            correct: 0
+        },
+        {
+            q: "Какой химический элемент входит в состав поваренной соли (NaCl), которой солят новогодние блюда, помимо хлора?",
+            options: ["Натрий (Na)", "Калий (K)", "Магний (Mg)", "Алюминий (Al)"],
+            correct: 0
+        },
+        {
+            q: "Какое вещество образует белый иней на оконных стеклах в морозную новогоднюю ночь?",
+            options: ["Кристаллы воды (H₂O) при десублимации водяного пара", "Оксид углерода (IV)", "Карбонат кальция", "Хлорид аммония"],
+            correct: 0
+        },
+        {
+            q: "Какой металл используется в гирляндах в качестве основного проводника электрического тока внутри проводов?",
+            options: ["Медь (Cu)", "Свинец (Pb)", "Ртуть (Hg)", "Натрий (Na)"],
+            correct: 0
+        },
+        {
+            q: "Из какого материала делают блестящий «дождик» на ёлку, который представляет собой тонкую пленку лавсана, покрытую металлом?",
+            options: ["Алюминий (Al)", "Кальций (Ca)", "Калий (K)", "Барий (Ba)"],
+            correct: 0
+        },
+        {
+            q: "Какое вещество (C₂H₅OH) используется как основа для зимних незамерзающих жидкостей (или изопропанол) и парфюмерии?",
+            options: ["Этиловый спирт (этанол)", "Бензол", "Толуол", "Фенол"],
+            correct: 0
+        },
+        {
+            q: "Почему шоколад, забытый в теплом месте возле батареи под Новый год, покрывается белым налетом («седеет»)?",
+            options: ["Выкристаллизовывается какао-масло (жиры) и сахар", "На шоколаде растет плесень за 10 минут", "Шоколад превращается в мел", "Выделяется поваренная соль"],
+            correct: 0
+        },
+        {
+            q: "Какой химический элемент назван в честь планеты, самой далекой от Солнца, где царит вечный космический холод?",
+            options: ["Нептуний (Np) или Плутоний (Pu)", "Гелий (He)", "Меркурий (Hg)", "Селен (Se)"],
+            correct: 0
+        },
+        {
+            q: "Какой металл в старину использовали для изготовления оловянных солдатиков — классического новогоднего подарка из сказок?",
+            options: ["Олово (Sn)", "Литий (Li)", "Магний (Mg)", "Цезий (Cs)"],
+            correct: 0
+        },
+        {
+            q: "Какое явление происходит с «сухим льдом» при комнатной температуре, когда он сразу превращается в газ без образования лужи?",
+            options: ["Возгонка (сублимация)", "Плавление", "Электролиз", "Нейтрализация"],
+            correct: 0
+        },
+        {
+            q: "Какой газ в атмосфере Земли защищает всё живое и придает морозному воздуху после грозы или работы ионизатора характерную свежесть?",
+            options: ["Озон (O₃)", "Метан (CH₄)", "Аммиак (NH₃)", "Фтор (F₂)"],
+            correct: 0
+        },
+        {
+            q: "Какое вещество (NaHCO₃) используют хозяйки для чистки праздничной посуды до блеска и в качестве разрыхлителя теста?",
+            options: ["Гидрокарбонат натрия (пищевая сода)", "Гидроксид натрия (едкий натр)", "Хлорид бария", "Сульфат меди"],
+            correct: 0
+        },
+        {
+            q: "Какая группа органических соединений отвечает за фруктовые ароматы (груша, ананас, яблоко) в новогодних леденцах и лимонадах?",
+            options: ["Сложные эфиры", "Алканы", "Амины", "Неорганические кислоты"],
+            correct: 0
+        },
+        {
+            q: "Какой сплав меди и цинка часто используют для изготовления красивых новогодних колокольчиков и подсвечников?",
+            options: ["Латунь", "Чугун", "Сталь", "Дюралюмин"],
+            correct: 0
+        },
+        {
+            q: "Что происходит со скоростью химических реакций порчи продуктов, когда новогодние салаты убирают в холодильник?",
+            options: ["Скорость реакций замедляется при понижении температуры", "Скорость реакций увеличивается в 10 раз", "Реакции превращаются в ядерные", "Температура не влияет на скорость реакций"],
+            correct: 0
+        },
+        {
+            q: "Какой химический элемент является самым распространенным во Вселенной и входит в состав каждой снежинки (H₂O)?",
+            options: ["Водород (H)", "Углерод (C)", "Железо (Fe)", "Золото (Au)"],
+            correct: 0
+        },
+        {
+            q: "Какой газ составляет около 78% зимнего (и летнего) воздуха, которым мы дышим в новогоднюю ночь?",
+            options: ["Азот (N₂)", "Кислород (O₂)", "Углекислый газ (CO₂)", "Водород (H₂)"],
+            correct: 0
+        }
+    ];
+
+    let questions = [];
+    let currentIdx = 0;
+    let score = 0;
+    let selectedOption = null;
+    let timeLeft = 40 * 60; // 40 минут на 50 вопросов
+    let timerInterval = null;
+    let isTestActive = false;
+    let studentName = "";
+    let studentGroup = "";
+
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    function startTest() {
+        studentName = document.getElementById('student-name').value.trim();
+        studentGroup = document.getElementById('student-group').value.trim();
+
+        if (!studentName || !studentGroup) {
+            alert("Введите Фамилию, Имя и номер группы!");
+            return;
+        }
+
+        questions = shuffle([...rawQuestions]).map(item => {
+            const correctText = item.options[item.correct];
+            const shuffledOpts = shuffle([...item.options]);
+            return {
+                q: item.q,
+                options: shuffledOpts,
+                correct: shuffledOpts.indexOf(correctText)
+            };
+        });
+
+        document.getElementById('watermark').innerText = `${studentName} (${studentGroup})`;
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+
+        isTestActive = true;
+        startTimer();
+        renderQuestion();
+    }
+
+    function startTimer() {
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            let mins = Math.floor(timeLeft / 60);
+            let secs = timeLeft % 60;
+            document.getElementById('timer').innerText =
+                `${mins < 10 ? '0' : ''}${mins}:${secs < 10 ? '0' : ''}${secs}`;
+
+            if (timeLeft <= 0) {
+                finishTest();
+            }
+        }, 1000);
+    }
+
+    function renderQuestion() {
+        selectedOption = null;
+        const qData = questions[currentIdx];
+        document.getElementById('progress').innerText = `Вопрос ${currentIdx + 1} из ${questions.length}`;
+        document.getElementById('question-text').innerText = qData.q;
+
+        const container = document.getElementById('options-container');
+        container.innerHTML = "";
+
+        qData.options.forEach((opt, idx) => {
+            const div = document.createElement('div');
+            div.className = 'option';
+            div.innerText = opt;
+            div.onclick = () => {
+                document.querySelectorAll('.option').forEach(el => el.classList.remove('selected'));
+                div.classList.add('selected');
+                selectedOption = idx;
+            };
+            container.appendChild(div);
+        });
+
+        if (currentIdx === questions.length - 1) {
+            document.getElementById('next-btn').innerText = "Завершить тест 🎄";
+        } else {
+            document.getElementById('next-btn').innerText = "Ответить и далее ➔";
+        }
+    }
+
+    function nextQuestion() {
+        if (selectedOption === null) {
+            alert("Выберите один из вариантов ответа!");
+            return;
+        }
+
+        if (selectedOption === questions[currentIdx].correct) {
+            score++;
+        }
+
+        currentIdx++;
+        if (currentIdx < questions.length) {
+            renderQuestion();
+        } else {
+            finishTest();
+        }
+    }
+
+    function finishTest() {
+        isTestActive = false;
+        clearInterval(timerInterval);
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('result-screen').classList.remove('hidden');
+
+        // Критерии оценки для 50 вопросов: 43+ -> 5, 34+ -> 4, 25+ -> 3
+        let grade = 2;
+        if (score >= 43) grade = 5;
+        else if (score >= 34) grade = 4;
+        else if (score >= 25) grade = 3;
+
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+
+        document.getElementById('res-student').innerText = `${studentName} — группа ${studentGroup}`;
+        document.getElementById('res-grade').innerText = `Оценка: ${grade}`;
+        document.getElementById('res-score').innerText = `Правильных ответов: ${score} из ${questions.length}`;
+        document.getElementById('res-time').innerText = `Время сдачи: ${timeStr}`;
+    }
+
+    // --- СИСТЕМА АНТИЧИТА ---
+    function triggerCheat(reason) {
+        if (!isTestActive) return;
+        isTestActive = false;
+        clearInterval(timerInterval);
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('cheat-screen').classList.remove('hidden');
+        document.getElementById('cheat-reason').innerText = `Причина: ${reason}`;
+    }
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden) triggerCheat("Сворачивание браузера или переключение вкладки");
+    });
+
+    window.addEventListener("blur", () => {
+        triggerCheat("Потеря фокуса окна (открытие шторки, другого приложения или уведомления)");
+    });
+
+    document.addEventListener("keyup", (e) => {
+        if (e.key === "PrintScreen") {
+            triggerCheat("Попытка сделать скриншот экрана");
+        }
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.ctrlKey && (e.key === 'c' || e.key === 'u' || e.key === 's' || e.key === 'p')) {
+            e.preventDefault();
+            triggerCheat("Использование запрещенных горячих клавиш");
+        }
+    });
+
+    function resetTest() {
+        const code = document.getElementById('reset-code').value;
+        if (code === "1905") {
+            document.getElementById('cheat-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+            document.getElementById('reset-code').value = "";
+            currentIdx = 0;
+            score = 0;
+            timeLeft = 40 * 60;
+        } else {
+            alert("Неверный код преподавателя!");
+        }
+    }
+</script>
+<script>
+  const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbySX5x2ZOZVVhZswCRpX012JWZ73fAoW1Bw2tVszegoFwtvxEVi4SOQ9Fn3pMbj9g46/exec";
+  const CURRENT_TEST_NAME = "Новогодний зачет"; // Меняйте только это название в каждом файле
+
+  let resultSent = false;
+
+  function sendToGoogleSheet(statusText) {
+    if (resultSent || !GOOGLE_SCRIPT_URL.startsWith("http")) return;
+    resultSent = true;
+
+    const payload = {
+      testName: CURRENT_TEST_NAME,
+      name: (document.getElementById("student-name")?.value || "").trim(),
+      group: (document.getElementById("student-group")?.value || "").trim(),
+      variant: document.getElementById("res-variant")?.innerText || "-",
+      score: document.getElementById("res-score")?.innerText || "0",
+      grade: statusText.startsWith("Аннулировано") ? "2" : (document.getElementById("res-grade")?.innerText || ""),
+      status: statusText
+    };
+
+    fetch(GOOGLE_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    }).catch(err => console.error("Ошибка отправки:", err));
+  }
+
+  // Автоматически срабатывает, когда открывается экран результата или экран блокировки
+  const observer = new MutationObserver(() => {
+    const resScreen = document.getElementById("result-screen");
+    const cheatScreen = document.getElementById("cheat-screen");
+
+    if (resScreen && !resScreen.classList.contains("hidden")) {
+      sendToGoogleSheet("Сдано");
+    } else if (cheatScreen && !cheatScreen.classList.contains("hidden")) {
+      const reason = document.getElementById("cheat-reason")?.innerText || "Нарушение правил";
+      sendToGoogleSheet("Аннулировано: " + reason);
+    }
+  });
+
+  observer.observe(document.body, { attributes: true, subtree: true, attributeFilter: ["class"] });
+</script>
+</body>
+</html>
